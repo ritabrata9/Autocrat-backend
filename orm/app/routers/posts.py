@@ -18,7 +18,13 @@ router = APIRouter(
 # List[PostResponse] tells FastAPI to serialize each result using PostResponse
 @router.get("/", response_model=List[PostResponse])
 def get_posts(db: Session = Depends(get_db), limit: int = 10, search: Optional[str] = ""):
-    
+
+    # SQL executed:
+    # SELECT p.*, u.*
+    # FROM posts p
+    # LEFT JOIN users u
+    # ON p.user_id = u.id;
+
     posts = db.query(models.Post)\
         .options(joinedload(models.Post.user))\
         .filter(models.Post.title.contains(search))\

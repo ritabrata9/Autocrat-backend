@@ -11,12 +11,12 @@ from app.routers import posts, auth, likes, comments, users
 import time
 
 
-for _ in range(10):
-    try:
-        models.Base.metadata.create_all(bind=engine)
-        break
-    except OperationalError:
-        time.sleep(2)
+# for _ in range(10):
+#     try:
+#         models.Base.metadata.create_all(bind=engine)
+#         break
+#     except OperationalError:
+#         time.sleep(2)
 
 
 app = FastAPI()

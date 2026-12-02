@@ -45,5 +45,17 @@ class Comments(Base):
 
     user = relationship("User")
 
+class Follows(Base):
+    __tablename__ = "follows"
+
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    follower_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+
+    #     SELECT u.*
+        # FROM follows f
+        # JOIN users u
+        # ON f.user_id = u.id;
+    user = relationship("User", foreign_keys=[user_id])
+    follower = relationship("User", foreign_keys=[follower_id])
 
     

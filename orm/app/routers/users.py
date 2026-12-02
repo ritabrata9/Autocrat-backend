@@ -66,28 +66,26 @@ def update_bio(id: int, payload: BioUpdate, db: Session = Depends(get_db), curre
 
 # * UPLOAD PROFILE PIC
 @router.post("/profile-pic")
-def upload_dp(file: UploadFile = File(...), db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
-    
+def upload_dp(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
     image_url = upload_profile_pic(file.file, current_user.id)
-
     current_user.profile_picture_url = image_url
+    db.add(current_user)
     db.commit()
-
+    db.refresh(current_user)
     return {"url": image_url}
 
+
 @router.patch("/profile-pic")
-def delete_profile_pic(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
-       
-    if id != current_user.id and current_user.role != "ADMIN":
-        raise HTTPException(status_code=403, detail="Not authorised")
-    
-
+def delete_profile_pic(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
     current_user.profile_picture_url = None
-
+    db.add(current_user)
     db.commit()
-
-    return current_user
-
-    
-
-        
+    db.refresh(current_user)
+    return {"detail": "Profile picture removed", "profile_picture_url": None}
