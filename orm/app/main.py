@@ -6,7 +6,7 @@ from sqlalchemy.exc import OperationalError
 
 from app.db.database import engine, get_db
 from app.db import models
-from app.routers import posts, auth, likes, comments, users
+from app.routers import posts, auth, likes, comments, users, follow
 
 import time
 
@@ -64,4 +64,5 @@ app.include_router(users.router)
 app.include_router(auth.router)
 app.include_router(likes.router)
 app.include_router(comments.router)
+app.include_router(follow.router)
 # app.include_router(profile_pic.router)

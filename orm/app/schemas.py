@@ -68,3 +68,19 @@ class CommentOut(CommentBase):
 
 class BioUpdate(BaseModel):
     bio: str
+
+
+class FollowResponse(BaseModel):
+    user_id: int
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class FollowStats(BaseModel):
+    followers: int
+    following: int
+
+
+class UnfollowResponse(BaseModel):
+    message: str

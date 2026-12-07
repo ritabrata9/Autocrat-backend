@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, TIMESTAMP, text, ForeignKey
+from sqlalchemy import Column, Integer, String, Boolean, TIMESTAMP, text, ForeignKey, CheckConstraint
 from sqlalchemy.orm import relationship
 from app.db.database import Base
 
@@ -26,6 +26,8 @@ class User(Base):
     created_at = Column(TIMESTAMP(timezone=True), nullable=False, server_default=text('now()'))
     role     = Column(String, nullable=False, server_default="USER")  # USER / ADMIN
     bio = Column(String, nullable=False, server_default="I am an Autocrat User")
+    followers = Column(Integer, nullable=False, server_default="0")
+    following = Column(Integer, nullable=False, server_default="0")
     profile_picture_url = Column(String, nullable=True)
 
 class Votes(Base):
@@ -50,12 +52,16 @@ class Follows(Base):
 
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     follower_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
-
+    created_at = Column(TIMESTAMP(timezone=True), nullable=False, server_default=text('now()'))
     #     SELECT u.*
         # FROM follows f
         # JOIN users u
         # ON f.user_id = u.id;
     user = relationship("User", foreign_keys=[user_id])
     follower = relationship("User", foreign_keys=[follower_id])
+
+    __table_args__ = (
+        CheckConstraint("user_id != follower_id", name="ck_follows_no_self_follow"),
+    )
 
     
