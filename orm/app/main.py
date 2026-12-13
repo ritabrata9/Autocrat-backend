@@ -66,3 +66,8 @@ app.include_router(likes.router)
 app.include_router(comments.router)
 app.include_router(follow.router)
 # app.include_router(profile_pic.router)
+
+
+from app.db.redis import test_redis_connection
+
+test_redis_connection()

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, TIMESTAMP, text, ForeignKey, CheckConstraint
+from sqlalchemy import Index, Column, Integer, String, Boolean, TIMESTAMP, text, ForeignKey, CheckConstraint
 from sqlalchemy.orm import relationship
 from app.db.database import Base
 
@@ -14,6 +14,9 @@ class Post(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     like_count = Column(Integer, nullable=False, server_default="0")
 
+    __table_args__ = (
+        Index("idx_posts_user_created", "user_id", "created_at"),
+    )
     user = relationship("User")
 
 
@@ -35,6 +38,9 @@ class Votes(Base):
 
     post_id = Column(Integer, ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    __table_args__ = (
+        Index("idx_votes_user_id", "user_id"),
+    )
 
 class Comments(Base):
     __tablename__ = "comments"
@@ -45,6 +51,9 @@ class Comments(Base):
     content = Column(String, nullable=False)
     created_at = Column(TIMESTAMP(timezone=True), nullable=False, server_default=text('now()'))
 
+    __table_args__ = (
+        Index("idx_comments_post_created", "post_id", "created_at"),
+    )
     user = relationship("User")
 
 class Follows(Base):
@@ -61,7 +70,11 @@ class Follows(Base):
     follower = relationship("User", foreign_keys=[follower_id])
 
     __table_args__ = (
-        CheckConstraint("user_id != follower_id", name="ck_follows_no_self_follow"),
+        CheckConstraint(
+            "user_id != follower_id",
+            name="ck_follows_no_self_follow"
+        ),
+        Index("idx_follows_follower_id", "follower_id"),
     )
 
     
