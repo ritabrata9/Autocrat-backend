@@ -34,16 +34,28 @@ The project demonstrates two parallel approaches to database interaction: **ORM 
 
 ```
 ├── 📁 alembic
+│   ├── 📁 versions
+│   │   ├── 🐍 75f2dbea7354_add_indexes.py
+│   │   ├── 🐍 b80129ed8f1e_initial_schema.py
+│   │   └── 🐍 edf3fd5a8062_update_models.py
+│   ├── 📄 README
+│   ├── 🐍 env.py
+│   └── 📄 script.py.mako
 ├── 📁 app
+│   ├── 📁 api
+│   │   └── 📁 routers
+│   │       └── 🐍 user.py
 │   ├── 📁 core
 │   │   ├── 🐍 cloudinary_config.py
 │   │   └── 🐍 oauth2.py
 │   ├── 📁 db
 │   │   ├── 🐍 database.py
-│   │   └── 🐍 models.py
+│   │   ├── 🐍 models.py
+│   │   └── 🐍 redis.py
 │   ├── 📁 routers
 │   │   ├── 🐍 auth.py
 │   │   ├── 🐍 comments.py
+│   │   ├── 🐍 follow.py
 │   │   ├── 🐍 likes.py
 │   │   ├── 🐍 posts.py
 │   │   └── 🐍 users.py
@@ -54,14 +66,16 @@ The project demonstrates two parallel approaches to database interaction: **ORM 
 │   ├── 🐍 schemas.py
 │   └── 🐍 utils.py
 ├── 📁 tests
-│   └── 🐍 mytest.py
+│   ├── 🐍 __init__.py
+│   ├── 🐍 conftest.py
+│   └── 🐍 test_posts.py
 ├── 🐳 Dockerfile
 ├── ⚙️ alembic.ini
+├── 🖼️ db_schema.png
 ├── ⚙️ docker-compose-dev.yaml
 ├── ⚙️ docker-compose-prod.yaml
 └── 📄 requirements.txt
 ```
-
 ---
 
 ## Features
@@ -74,7 +88,6 @@ The project demonstrates two parallel approaches to database interaction: **ORM 
 
 ### Users
 - Create and retrieve users
-- Secure access to user-specific data
 
 ### Posts
 - Create, read, delete posts
@@ -86,10 +99,6 @@ The project demonstrates two parallel approaches to database interaction: **ORM 
 ### Comments System
 - Create/ Delete comments on posts
 
-### Infrastructure
-- CORS configuration
-- Database session management
-- Environment-based configuration
 
 ---
 
