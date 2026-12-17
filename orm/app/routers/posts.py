@@ -2,7 +2,8 @@ from sqlalchemy.orm import Session, joinedload
 from app.db.database import get_db
 from app.core import oauth2
 from app.db import models
-from app.db.redis import redis_client
+# from app.db.redis import redis_client
+from app.cache.redis_manager import RedisManager
 from app.schemas import PostCreate, PostResponse
 from typing import List, Optional
 from fastapi import HTTPException, Depends, APIRouter
@@ -13,6 +14,7 @@ router = APIRouter(
     tags=['Posts']
 )
 
+redis_manager = RedisManager()
 
 #! GET /posts — returns all posts of a particular user
 # Depends(get_db) injects a database session for this request
@@ -33,12 +35,13 @@ router = APIRouter(
 
     # return posts
 
+
 @router.get("/", response_model=List[PostResponse])
 def get_posts(db: Session = Depends(get_db)):
 
-    # 1. Check Redis
+    # 1. Check distributed Redis cache
     try:
-        cached_posts = redis_client.get("posts:all")
+        cached_posts = redis_manager.get("posts:all")
 
         if cached_posts:
             return json.loads(cached_posts)
@@ -53,28 +56,28 @@ def get_posts(db: Session = Depends(get_db)):
         models.Post.created_at.desc()
     ).all()
 
-    # 3. Convert SQLAlchemy objects to Pydantic objects
+    # 3. Convert to Pydantic objects
     result = [
         PostResponse.model_validate(post)
         for post in posts
     ]
 
-    # 4. Store JSON-compatible data in Redis
+    # 4. Store in distributed Redis cache
     try:
-        redis_client.setex(
+        redis_manager.set(
             "posts:all",
-            60,
             json.dumps([
                 post.model_dump(mode="json")
                 for post in result
-            ])
+            ]),
+            ex=60
         )
 
     except redis.exceptions.RedisError as e:
         print(f"Redis SET error: {e}")
 
-    # 5. Return Pydantic objects
     return result
+
 
 
 #! POST /posts — CREATES a new post from the request body
@@ -92,8 +95,7 @@ def create_post(post: PostCreate, db: Session = Depends(get_db), current_user: m
     db.add(new_post)      # stage the insert
     db.commit()           # write to the database
     db.refresh(new_post)  # fetch the saved row back (needed to get the auto-generated id and created_at)
-    redis_client.delete("posts:all")
-
+    redis_manager.get_client("posts:all").delete("posts:all")
     return new_post
 
 
@@ -111,8 +113,7 @@ def update_post(id: int, post: PostCreate, db: Session = Depends(get_db), curren
 
     query.update(post.model_dump(), synchronize_session=False)  # UPDATE posts SET ... WHERE id = %s
     db.commit()
-    redis_client.delete("posts:all")
-
+    redis_manager.get_client("posts:all").delete("posts:all")
     return query.first()  # return the updated row
 
 
@@ -131,5 +132,5 @@ def delete_post(id: int, db: Session = Depends(get_db), current_user: models.Use
         raise HTTPException(status_code=403, detail="Not authorised")
 
     db.delete(post)
-    redis_client.delete("posts:all")
+    redis_manager.get_client("posts:all").delete("posts:all")
     db.commit()

@@ -33,6 +33,18 @@ services:
     ports:
       - "6379:6379"
 
+  redis-b:
+    image: redis:7-alpine
+    container_name: redis-cache-b
+    ports:
+      - "6380:6379"
+
+  redis-c:
+    image: redis:7-alpine
+    container_name: redis-cache-c
+    ports:
+      - "6381:6379"
+
 volumes:
   postgres-db:
     
